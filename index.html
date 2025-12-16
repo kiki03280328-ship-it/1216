@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-TW" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>毛毛居酒屋</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .menu-item {
+      animation: fadeIn 0.5s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .menu-item:nth-child(1) { animation-delay: 0.1s; }
+    .menu-item:nth-child(2) { animation-delay: 0.2s; }
+    .menu-item:nth-child(3) { animation-delay: 0.3s; }
+    .menu-item:nth-child(4) { animation-delay: 0.4s; }
+    .menu-item:nth-child(5) { animation-delay: 0.5s; }
+    .menu-item:nth-child(6) { animation-delay: 0.6s; }
+    
+    .category-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .category-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .category-btn.active {
+      transform: scale(1.05);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="w-full min-h-full"></div>
+  <script>
+    const defaultConfig = {
+      background_color: "#2d2416",
+      surface_color: "#5c4a34",
+      text_color: "#f5e6d3",
+      primary_action_color: "#d4af37",
+      secondary_action_color: "#8b6f47",
+      font_family: "sans-serif",
+      font_size: 16,
+      restaurant_name: "毛毛",
+      welcome_text: "日式居酒屋"
+    };
+
+    const menuData = {
+      appetizers: [
+        { name: "枝豆", price: "80", emoji: "🥘", description: "鹽味毛豆" },
+        { name: "唐揚雞", price: "150", emoji: "🍗", description: "日式炸雞塊" },
+        { name: "章魚燒", price: "120", emoji: "🥟", description: "大阪風味" },
+        { name: "炸豆腐", price: "100", emoji: "🍢", description: "揚出豆腐" },
+        { name: "毛豆仁", price: "90", emoji: "🥘", description: "蒜香奶油" },
+        { name: "茶碗蒸", price: "110", emoji: "🍮", description: "蟹肉茶碗蒸" },
+        { name: "和風沙拉", price: "130", emoji: "🥗", description: "胡麻醬淋醬" },
+        { name: "明太子馬鈴薯", price: "140", emoji: "🥘", description: "奶油烤馬鈴薯" },
+        { name: "涼拌豆腐", price: "95", emoji: "🍲", description: "柴魚醬油" },
+        { name: "炸牛蒡", price: "105", emoji: "🍤", description: "酥脆牛蒡絲" }
+      ],
+      sashimi: [
+        { name: "綜合刺身", price: "380", emoji: "🍱", description: "主廚精選五種" },
+        { name: "鮭魚刺身", price: "200", emoji: "🍣", description: "新鮮挪威鮭" },
+        { name: "鮪魚刺身", price: "250", emoji: "🍣", description: "黑鮪魚中腹" },
+        { name: "海膽", price: "320", emoji: "🍱", description: "北海道馬糞海膽" },
+        { name: "甜蝦刺身", price: "220", emoji: "🍤", description: "北海道甜蝦" },
+        { name: "比目魚鰭邊", price: "280", emoji: "🍣", description: "極品魚鰭肉" },
+        { name: "干貝刺身", price: "260", emoji: "🍱", description: "北海道生食級" },
+        { name: "鰤魚刺身", price: "230", emoji: "🍣", description: "油脂豐富" },
+        { name: "章魚刺身", price: "180", emoji: "🍣", description: "口感Q彈" },
+        { name: "鯛魚刺身", price: "210", emoji: "🍣", description: "清爽鮮甜" }
+      ],
+      grilled: [
+        { name: "鹽烤青花魚", price: "180", emoji: "🐟", description: "脂香四溢" },
+        { name: "照燒雞腿", price: "160", emoji: "🍖", description: "特製照燒醬" },
+        { name: "串燒拼盤", price: "220", emoji: "🍢", description: "五種串燒" },
+        { name: "烤魷魚", price: "150", emoji: "🦑", description: "現烤透抽" },
+        { name: "鹽烤秋刀魚", price: "170", emoji: "🐟", description: "季節限定" },
+        { name: "味噌烤茄子", price: "120", emoji: "🍆", description: "田樂味噌" },
+        { name: "豬五花串", price: "140", emoji: "🍢", description: "三串裝" },
+        { name: "雞肉丸串", price: "130", emoji: "🍡", description: "照燒雞肉丸" },
+        { name: "烤香菇", price: "110", emoji: "🍄", description: "奶油蒜香" },
+        { name: "明太子雞翅", price: "160", emoji: "🍗", description: "明太子醬烤" },
+        { name: "烤牛舌", price: "250", emoji: "🥩", description: "鹽蔥牛舌" },
+        { name: "烤飯糰", price: "90", emoji: "🍙", description: "醬油烤飯糰" }
+      ],
+      drinks: [
+        { name: "生啤酒", price: "120", emoji: "🍺", description: "札幌生啤" },
+        { name: "清酒", price: "150", emoji: "🍶", description: "獺祭純米" },
+        { name: "梅酒", price: "130", emoji: "🥃", description: "紀州南高梅" },
+        { name: "綠茶", price: "60", emoji: "🍵", description: "熱/冰" },
+        { name: "烏龍茶", price: "60", emoji: "🫖", description: "熱/冰" },
+        { name: "可爾必思", price: "80", emoji: "🥛", description: "經典乳酸飲料" },
+        { name: "日本威士忌", price: "200", emoji: "🥃", description: "響JAPANESE" },
+        { name: "燒酎", price: "140", emoji: "🍶", description: "芋/麥燒酎" },
+        { name: "沙瓦", price: "110", emoji: "🍋", description: "檸檬/葡萄柚" },
+        { name: "可樂", price: "50", emoji: "🥤", description: "經典可樂" }
+      ]
+    };
+
+    let currentCategory = 'appetizers';
+
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      const restaurantName = config.restaurant_name || defaultConfig.restaurant_name;
+      const welcomeText = config.welcome_text || defaultConfig.welcome_text;
+
+      document.body.style.backgroundColor = bgColor;
+      document.body.style.color = textColor;
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      const app = document.getElementById('app');
+      app.style.backgroundColor = bgColor;
+
+      const header = document.getElementById('header');
+      if (header) {
+        header.style.backgroundColor = surfaceColor;
+        header.style.borderColor = primaryColor;
+      }
+
+      const title = document.getElementById('title');
+      if (title) {
+        title.textContent = restaurantName;
+        title.style.color = primaryColor;
+        title.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        title.style.fontSize = `${baseSize * 2.5}px`;
+      }
+
+      const subtitle = document.getElementById('subtitle');
+      if (subtitle) {
+        subtitle.textContent = welcomeText;
+        subtitle.style.color = textColor;
+        subtitle.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        title.style.fontSize = `${baseSize * 1.2}px`;
+      }
+
+      const categoryBtns = document.querySelectorAll('.category-btn');
+      categoryBtns.forEach(btn => {
+        btn.style.fontFamily = `${customFont}, ${baseFontStack}`;
+        btn.style.fontSize = `${baseSize * 0.95}px`;
+        
+        if (btn.classList.contains('active')) {
+          btn.style.backgroundColor = primaryColor;
+          btn.style.color = bgColor;
+        } else {
+          btn.style.backgroundColor = surfaceColor;
+          btn.style.color = textColor;
+        }
+      });
+
+      const menuItems = document.querySelectorAll('.menu-item');
+      menuItems.forEach(item => {
+        item.style.backgroundColor = surfaceColor;
+        item.style.borderColor = secondaryColor;
+        
+        const itemName = item.querySelector('.item-name');
+        if (itemName) {
+          itemName.style.color = primaryColor;
+          itemName.style.fontFamily = `${customFont}, ${baseFontStack}`;
+          itemName.style.fontSize = `${baseSize * 1.25}px`;
+        }
+        
+        const itemDesc = item.querySelector('.item-description');
+        if (itemDesc) {
+          itemDesc.style.color = textColor;
+          itemDesc.style.fontFamily = `${customFont}, ${baseFontStack}`;
+          itemDesc.style.fontSize = `${baseSize * 0.9}px`;
+        }
+        
+        const itemPrice = item.querySelector('.item-price');
+        if (itemPrice) {
+          itemPrice.style.color = primaryColor;
+          itemPrice.style.fontFamily = `${customFont}, ${baseFontStack}`;
+          itemPrice.style.fontSize = `${baseSize * 1.1}px`;
+        }
+      });
+    }
+
+    function renderMenu() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      const restaurantName = config.restaurant_name || defaultConfig.restaurant_name;
+      const welcomeText = config.welcome_text || defaultConfig.welcome_text;
+
+      const categories = {
+        appetizers: '前菜小品',
+        sashimi: '生魚刺身',
+        grilled: '炭火燒烤',
+        drinks: '飲品酒類'
+      };
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div style="background-color: ${bgColor}; color: ${textColor}; font-family: ${customFont}, ${baseFontStack}; padding: 2rem;">
+          <header id="header" style="background: linear-gradient(135deg, ${surfaceColor} 0%, ${bgColor} 100%); padding: 3rem 2rem; text-align: center; border-bottom: 3px solid ${primaryColor}; margin-bottom: 2rem; border-radius: 12px;">
+            <h1 id="title" style="font-size: ${baseSize * 2.5}px; font-weight: bold; color: ${primaryColor}; margin-bottom: 0.5rem; font-family: ${customFont}, ${baseFontStack};">${restaurantName}</h1>
+            <p id="subtitle" style="font-size: ${baseSize * 1.2}px; color: ${textColor}; opacity: 0.9; font-family: ${customFont}, ${baseFontStack};">${welcomeText}</p>
+          </header>
+
+          <nav style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; justify-content: center;">
+            ${Object.entries(categories).map(([key, label]) => `
+              <button 
+                class="category-btn ${key === currentCategory ? 'active' : ''}"
+                onclick="changeCategory('${key}')"
+                style="padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: ${baseSize * 0.95}px; font-family: ${customFont}, ${baseFontStack}; background-color: ${key === currentCategory ? primaryColor : surfaceColor}; color: ${key === currentCategory ? bgColor : textColor};"
+              >
+                ${label}
+              </button>
+            `).join('')}
+          </nav>
+
+          <div id="menu-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+            ${menuData[currentCategory].map(item => `
+              <div class="menu-item" style="background-color: ${surfaceColor}; padding: 1.5rem; border-radius: 12px; border: 2px solid ${secondaryColor}; transition: all 0.3s ease;">
+                <div style="font-size: ${baseSize * 3}px; text-align: center; margin-bottom: 1rem;">${item.emoji}</div>
+                <h3 class="item-name" style="font-size: ${baseSize * 1.25}px; font-weight: bold; color: ${primaryColor}; margin-bottom: 0.5rem; font-family: ${customFont}, ${baseFontStack};">${item.name}</h3>
+                <p class="item-description" style="font-size: ${baseSize * 0.9}px; color: ${textColor}; opacity: 0.8; margin-bottom: 1rem; font-family: ${customFont}, ${baseFontStack};">${item.description}</p>
+                <div class="item-price" style="font-size: ${baseSize * 1.1}px; font-weight: bold; color: ${primaryColor}; text-align: right; font-family: ${customFont}, ${baseFontStack};">NT$ ${item.price}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function changeCategory(category) {
+      currentCategory = category;
+      renderMenu();
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["restaurant_name", config.restaurant_name || defaultConfig.restaurant_name],
+        ["welcome_text", config.welcome_text || defaultConfig.welcome_text]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    renderMenu();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aeac1e1640e4a09',t:'MTc2NTg1MjIxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
